@@ -1,0 +1,14 @@
+# Binários Go
+/bin/
+server
+client
+
+# Certificados gerados (não versionar chaves privadas em produção)
+certs/
+
+# Build cache
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

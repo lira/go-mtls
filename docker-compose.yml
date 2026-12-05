@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  # Servidor mTLS: expõe o endpoint /hello na porta 8443 (TLS)
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: go-mtls-server
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./certs:/certs:ro
+    environment:
+      - CERT_PATH=/certs/cert.pem
+      - KEY_PATH=/certs/key.pem
+      - CA_PATH=/certs/cert.pem
+    # Aguarda o certificado estar disponível antes de iniciar
+    command: ["/bin/server"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate --certificate=/certs/cert.pem --private-key=/certs/key.pem https://localhost:8443/hello -O - | grep -q 'Hello, world!' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+
+  # Cliente mTLS: faz uma requisição GET para o servidor e imprime a resposta
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: go-mtls-client
+    depends_on:
+      server:
+        condition: service_healthy
+    volumes:
+      - ./certs:/certs:ro
+    environment:
+      - CERT_PATH=/certs/cert.pem
+      - KEY_PATH=/certs/key.pem
+      - CA_PATH=/certs/cert.pem
+      - SERVER_URL=https://server:8443/hello
+    command: ["/bin/client"]

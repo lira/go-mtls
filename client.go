@@ -28,7 +28,7 @@ func main() {
 	client := &http.Client{
 		Transport: &http.Transport{
 			TLSClientConfig: &tls.Config{
-				RootCAs: caCertPool,
+				RootCAs:      caCertPool,
 				Certificates: []tls.Certificate{cert},
 			},
 		},
